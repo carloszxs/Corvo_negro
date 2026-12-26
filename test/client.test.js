@@ -49,6 +49,7 @@ test('integra os 16 modelos e as cinco animações na IA', () => {
   assert.ok(html.includes('assets/models/zombies/rigged/'));
   assert.ok(html.includes('SkeletonUtils.js'));
   assert.ok(html.includes('GLTFLoader.js'));
+  assert.ok(html.includes('loadCharacterAssets();'), 'GLTFLoader precisa ser inicializado antes dos spawns');
   for (const clip of ['Zombie Idle','Zombie Shamble','Zombie Drag','Zombie Reach','Zombie Attack']) assert.ok(html.includes(clip));
   assert.ok(html.includes('new THREE.AnimationMixer(root)'));
   assert.ok(html.includes("setAssetMotion(e,e.wnd>0?'attack'"));
