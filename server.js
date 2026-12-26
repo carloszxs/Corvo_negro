@@ -33,6 +33,7 @@ function attach(io) {
     s.on('join', (d, cb) => {
       const r = rooms.get(String(d && d.code || '').toUpperCase());
       if (!r) return typeof cb === 'function' && cb({ ok: false, err: 'CÓDIGO INVÁLIDO' });
+      if (room === r) return typeof cb === 'function' && cb({ ok: true, id: s.id, room: info(r) });
       // remove a conexão antiga do mesmo aparelho, se o servidor ainda não percebeu a queda
       for (const [id, p] of r.players) if (d.token && p.token === d.token && id !== s.id) { r.players.delete(id); io.sockets.sockets.get(id)?.disconnect(true); if (r.host === id) r.host = r.players.keys().next().value; }
       if (r.players.size >= MAX) return typeof cb === 'function' && cb({ ok: false, err: 'SALA CHEIA' });
