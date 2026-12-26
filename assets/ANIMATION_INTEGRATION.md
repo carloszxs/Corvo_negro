@@ -1,21 +1,25 @@
-# Plano de integração de modelos e animações
+# Integração de modelos e animações
 
-## Estado do código atual
+## Implementado nesta branch
 
-O personagem principal, o companheiro e os inimigos ainda são montados proceduralmente em `index.html`. As animações atuais movimentam membros por rotação de grupos Three.js; isso não é uma animação esquelética de um GLB.
+- O `GLTFLoader` da mesma versão do Three.js (r128) é carregado antes da inicialização do jogo, sem bloquear o fallback se a CDN falhar.
+- O modelo Realistic Zombie Man é solicitado em GLB diretamente da Mint e aplicado aos infectados já existentes e aos que surgirem depois do carregamento.
+- A escala é normalizada para aproximadamente 1,9 m; materiais e meshes recebem sombras.
+- O carregador detecta clips de animação caso estejam presentes e mapeia nomes contendo idle, walk, run, attack e death para `THREE.AnimationMixer`.
+- Se o download, CORS ou GLTFLoader falhar, o jogo permanece jogável com o personagem procedural anterior.
 
-## Etapas obrigatórias antes de ativar modelos
+## Limitação importante do arquivo atualmente integrado
 
-1. Adicionar os GLBs licenciados em `assets/models/` e confirmar os clipes reais com um inspetor glTF.
-2. Carregar `GLTFLoader` e `SkeletonUtils` da mesma versão do Three.js usada pelo jogo (r128).
-3. Clonar personagens com `THREE.SkeletonUtils.clone` para preservar corretamente os esqueletos.
-4. Criar um `THREE.AnimationMixer` por instância e liberar mixers/recursos quando inimigos forem removidos.
-5. Mapear os clipes reais para estados: parado, caminhada, corrida, ataque, reação a dano e morte.
-6. Fazer transições com fade para evitar cortes bruscos; não misturar animação procedural antiga com os mesmos ossos do rig.
-7. Calibrar escala, eixo frontal, origem nos pés, cápsula de colisão e posição da arma.
-8. Testar desktop e celular, inclusive FPS e memória com vários inimigos na cena.
-9. No multiplayer, sincronizar estado/posição e estado lógico da animação, não transmitir cada osso pela rede.
+O URL usado aponta para a versão estática do Realistic Zombie Man (19.762 triângulos, 1,5 MB). Ela não contém esqueleto nem clipes. Portanto, no estado atual, o infectado tem malha/texturas realistas e movimento simples de corpo/raiz, mas **não** animação esquelética de braços e pernas. A página da Mint oferece um pacote separado do mesmo personagem com 17 ossos e 16 movimentos; esse pacote precisa ser obtido e validado antes de ativar a animação completa.
 
-## Critério para remover o fallback
+## Não substituído
 
-Só remover os personagens procedurais depois que o modelo local carregar sem rede externa, todos os clipes necessários forem encontrados e uma sessão de jogo real for validada. Se faltar o GLB ou algum clipe, manter o fallback procedural.
+O protagonista continua procedural para manter as armas ligadas às mãos e preservar mira, recarga, combate e sincronização multiplayer. Um GLB estático não pode substituir os braços sem um rig compatível.
+
+## Testes necessários ainda
+
+- Confirmar carregamento do GLB em navegador com CORS/WebGL.
+- Verificar orientação, escala e alinhamento no cenário.
+- Testar performance com vários infectados.
+- Integrar o pacote rigado e validar clips reais de idle/walk/run/attack/death.
+- Fazer teste multiplayer real em dois navegadores.
