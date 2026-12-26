@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Corvo Negro – Survival Horror</title>
 <meta name="claude:search" content="Jogo 3D de survival horror em terceira pessoa, inspirado em Resident Evil 4, para computador e celular. Vila abandonada com ciclo de noite e amanhecer, casas, celeiro, mausoléu, floresta e igreja que podem ser exploradas por dentro, missões de dia, assistente por rádio, multiplayer online com salas e código, portas que abrem, cinco armas com mecânicas próprias, vários tipos de infectados, animais, postes de luz, aldeões infectados que perseguem e atacam, pistola e escopeta, recarga, inventário, ervas de cura, sons de terror, menu, pausa e tela de fim de jogo.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bone:#d9cfb8;--blood:#8e1b1b;--soot:#0a0c0b;--amber:#e0a050;--f:'IM Fell English',Georgia,serif}
@@ -64,6 +64,8 @@ input{font:inherit;font-size:20px;text-align:center;background:#000a;color:var(-
 #pc{position:absolute;right:14px;top:calc(98px + env(safe-area-inset-top,0px));font-size:15px}
 .ov,.ov *,#lz,#jz,.b{touch-action:manipulation}
 #lz,#jz,.b{touch-action:none}
+@media (orientation:portrait){body.t #tc .b{max-width:22vw;max-height:22vw}}
+@media (orientation:landscape) and (max-height:520px){.b[data-a=h],.b[data-a=k],.b[data-a=e]{--s:52px!important;--b:calc(218px + env(safe-area-inset-bottom,0px))!important}.b[data-a=h]{--r:134px!important}.b[data-a=k]{--r:74px!important}}
 </style></head><body>
 <canvas id="c"></canvas><div id="vg"></div><div id="sco"></div><div id="dm"></div>
 <div id="hud"><div id="hb"><i></i></div><div id="ob"></div><div id="cx"></div><div id="wp"></div><div id="pc"></div><div id="msg"></div><div id="ip"></div><div id="nv"><i></i><b></b></div><div id="as"><canvas id="ap" width="44" height="44"></canvas><div><b>Lia, no rádio</b><span id="at"></span></div></div></div>
@@ -80,7 +82,7 @@ input{font:inherit;font-size:20px;text-align:center;background:#000a;color:var(-
 <div class="b" data-a="i" style="--r:14px;--t:calc(14px + env(safe-area-inset-top,0px));--s:48px">Itens</div>
 <div class="b" data-a="p" style="--r:70px;--t:calc(14px + env(safe-area-inset-top,0px));--s:48px">Pausa</div>
 </div>
-<div class="ov on" id="menu"><h1>Corvo Negro</h1><div id="boot" style="min-height:22px;color:var(--amber);font-size:16px;max-width:38ch">Carregando o motor 3D…</div><p>A vila de Corvo Negro está em silêncio. Os moradores não estão. Resista até o amanhecer e cumpra as missões de dia.</p><input id="nm" maxlength="14" placeholder="Seu apelido" autocomplete="off"><button data-go="new">Jogar sozinho</button><button class="mpb" data-mp="create">CRIAR MUNDO</button><button class="mpb" data-mp="join">ENTRAR EM UM MUNDO</button><input id="srv" type="hidden"><div id="mm"></div><small>Computador: WASD move, Shift corre, botão direito mira, botão esquerdo atira, R recarrega, 1 e 2 trocam de arma, H usa erva, F usa a faca, E age, J abre a ajuda, Tab abre os itens, Esc pausa.<br>Celular: analógico à esquerda, arraste a tela para olhar, segure Atirar e arraste para ajustar a mira. Use fones.</small></div>
+<div class="ov on" id="menu"><h1>Corvo Negro</h1><div id="boot" style="min-height:22px;color:var(--amber);font-size:16px;max-width:38ch">Carregando o motor 3D…</div><p>A vila de Corvo Negro está em silêncio. Os moradores não estão. Resista até o amanhecer e cumpra as missões de dia.</p><div>Personagem: <button data-sx="m">Masculino</button> <button data-sx="f">Feminino</button></div><input id="nm" maxlength="14" placeholder="Seu apelido" autocomplete="off"><button data-go="new">Jogar sozinho</button><button class="mpb" data-mp="create">CRIAR MUNDO</button><button class="mpb" data-mp="join">ENTRAR EM UM MUNDO</button><input id="srv" type="hidden"><div id="mm"></div><small>Computador: WASD move, Shift corre, botão direito mira, botão esquerdo atira, R recarrega, 1 e 2 trocam de arma, H usa erva, F usa a faca, E age, J abre a ajuda, Tab abre os itens, Esc pausa.<br>Celular: analógico à esquerda, arraste a tela para olhar, segure Atirar e arraste para ajustar a mira. Use fones.</small></div>
 <div class="ov" id="lobby"><h2>Sala do mundo</h2><p>Código da sala</p><div id="lc" class="code">------</div><button data-mp="copy">COPIAR CÓDIGO</button><p>JOGADORES CONECTADOS</p><div id="lp"></div><small id="lst"></small><button id="bstart" data-mp="start">Iniciar partida</button><button data-mp="leave">SAIR DA SALA</button></div>
 <div class="ov" id="join"><h2>Entrar em um mundo</h2><input id="jc" maxlength="6" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters"><div id="jm" style="min-height:26px"></div><button data-mp="doJoin">Entrar</button><button data-go="menu">Voltar</button></div>
 <div class="ov" id="pause"><h2>Pausado</h2><button data-go="resume">Continuar</button><button data-go="help">Ajuda</button><div id="pr"></div><button id="bcp" data-mp="copy" style="display:none">COPIAR CÓDIGO</button><button id="bleave" data-mp="leave" style="display:none">SAIR DA SALA</button><button data-go="new">Recomeçar</button><button data-go="menu">Menu inicial</button></div>
@@ -107,7 +109,7 @@ const SND={pist(){nz(.25,2400,.9);tn(150,40,.18,.8)},shot(){nz(.55,1300,1.2);tn(
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 const S=new THREE.Scene();S.background=new THREE.Color(0x05080d);S.fog=new THREE.FogExp2(0x070c12,.027);
 const cam=new THREE.PerspectiveCamera(65,1,.1,170);
-const rs=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
+const rs=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);const rot=()=>[50,300,800].forEach(t=>setTimeout(()=>{scrollTo(0,0);rs()},t));addEventListener('orientationchange',rot);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 const hemi=new THREE.HemisphereLight(0x2a3a55,0x0d0f0a,.7);S.add(hemi);
 const moon=new THREE.DirectionalLight(0x7f9bd6,.9);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:120});moon.shadow.bias=-.0005;moon.shadow.normalBias=.06;S.add(moon,moon.target);
 const fl=new THREE.SpotLight(0xffe9c0,2,34,.45,.6,1.2);fl.castShadow=true;fl.shadow.mapSize.set(1024,1024);fl.shadow.bias=-.001;fl.shadow.normalBias=.04;S.add(fl,fl.target);
@@ -184,34 +186,61 @@ function res(o,r){for(const b of B){const dx=o.x-b.x,dz=o.z-b.z,px=b.hx+r-Math.a
  for(const e of E)if(e!==o&&!e.dead)push(o,e,r);if(o!==P)push(o,P,r);
  const q=Math.hypot(o.x,o.z);if(q>88){o.x*=88/q;o.z*=88/q}}
 const rayBox=(o,d,b)=>{let t0=0,t1=1e9;for(const[a,v,lo,hi]of[[o.x,d.x,b.x-b.hx,b.x+b.hx],[o.y,d.y,0,b.h],[o.z,d.z,b.z-b.hz,b.z+b.hz]]){if(Math.abs(v)<1e-6){if(a<lo||a>hi)return Infinity}else{let u=(lo-a)/v,w=(hi-a)/v;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w);if(t0>t1)return Infinity}}return t0};
+const reach=(e,t)=>{const d=Math.hypot(t.x-e.x,t.z-e.z)||1,o={x:e.x,y:1.2,z:e.z},v={x:(t.x-e.x)/d,y:0,z:(t.z-e.z)/d};return !B.some(b=>rayBox(o,v,b)<d)};
 const los=(e,t)=>{const d=Math.hypot(t.x-e.x,t.z-e.z)||1,o={x:e.x,y:1.4,z:e.z},v={x:(t.x-e.x)/d,y:-.2/d,z:(t.z-e.z)/d};for(const b of B)if(rayBox(o,v,b)<d-.5)return false;return true};
 const dirv=(y,p)=>({x:-Math.sin(y)*Math.cos(p),y:Math.sin(p),z:-Math.cos(y)*Math.cos(p)});
 // ===== personagens =====
 const FC={};function faceM(sk,hero){const k=sk+''+hero;return FC[k]||(FC[k]=new THREE.MeshLambertMaterial({map:ctex(32,(x,n)=>{x.fillStyle='#'+sk.toString(16).padStart(6,'0');x.fillRect(0,0,n,n);x.fillStyle=hero?'#111':'#000';x.fillRect(6,12,7,6);x.fillRect(19,12,7,6);if(!hero){x.fillStyle='#c22';x.fillRect(8,14,3,2);x.fillRect(21,14,3,2)}x.fillStyle=hero?'#7a3b2e':'#300';x.fillRect(10,23,12,hero?2:5)})}))}
 function limb(w,h,c,x,y,p){const g=new THREE.Group();g.position.set(x,y,0);bx(w,h,w,c,0,-h/2,0,g);p.add(g);return g}
 // modelos humanos animados (os blocos ficam só como reserva se o download falhar)
-const HU=[],HM={};let HG=null;
+const HU=[],HM={};let HG=null,HZ=null,HF=null,SEX='m';try{SEX=localStorage.getItem('sx')=='f'?'f':'m'}catch(e){}
+const reskin=h=>{if(h.md){h.m.remove(h.md);h.md=null}};
+// a personagem feminina usa as mesmas animações, ajustadas à pose dela
+function retarget(f){const prep=g=>{const m=THREE.SkeletonUtils.clone(g.scene),mx=new THREE.AnimationMixer(m),bones=[];m.traverse(o=>{if(o.isBone)bones.push(o)});
+  const pose=(c,t)=>{mx.stopAllAction();mx.clipAction(c).play();mx.setTime(t);m.updateMatrixWorld(true)};pose(g.animations.find(c=>c.name=='TPose'),0);
+  const v=n=>m.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());if(v('LeftToeBase').z<v('LeftFoot').z)m.rotation.y=Math.PI;m.updateMatrixWorld(true);
+  const rest=new Map(bones.map(o=>[o.name,o.getWorldQuaternion(new THREE.Quaternion())]));return{m,bones,pose,rest}};
+ const A=prep(HG),B=prep(f);
+ f.animations=HG.animations.filter(c=>c.name!='TPose').map(c=>{const n=Math.ceil(c.duration*30)+1,times=[],val=new Map();
+  for(let i=0;i<n;i++){const t=Math.min(i/30,c.duration-1e-4);times.push(i/30);A.pose(c,t);
+   for(const o of B.bones){const a=A.m.getObjectByName(o.name),r=A.rest.get(o.name);if(!a||!r)continue;const w=a.getWorldQuaternion(new THREE.Quaternion()).multiply(r.clone().invert()).multiply(B.rest.get(o.name));
+    o.parent.updateWorldMatrix(true,false);o.quaternion.copy(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w));o.updateMatrixWorld(true);
+    if(!val.has(o.name))val.set(o.name,[]);val.get(o.name).push(...o.quaternion.toArray())}}
+  return new THREE.AnimationClip(c.name,(n-1)/30,[...val].map(([k,v])=>new THREE.QuaternionKeyframeTrack(k+'.quaternion',times,v)))})}
+function setSex(v){SEX=v;try{localStorage.setItem('sx',v)}catch(e){}document.querySelectorAll('[data-sx]').forEach(b=>b.style.outline=b.dataset.sx==v?'2px solid var(--amber)':'none');if(P){P.fem=v=='f';reskin(P)}}
 const ldS=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/'+u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-Promise.all([ldS('loaders/GLTFLoader.js'),ldS('utils/SkeletonUtils.js')]).then(()=>new THREE.GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/models/gltf/Soldier.glb',g=>HG=g,undefined,e=>console.warn('modelo humano indisponível',e))).catch(e=>console.warn('carregador indisponível',e));
-function skin(h){const md=THREE.SkeletonUtils.clone(HG.scene);md.rotation.y=Math.PI;
+Promise.all([ldS('loaders/GLTFLoader.js'),ldS('utils/SkeletonUtils.js')]).then(()=>new THREE.GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/models/gltf/Soldier.glb',g=>{HG=g;new THREE.GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb',f=>{retarget(f);HF=f;HU.forEach(h=>{if(h.fem)reskin(h)})});new THREE.GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/models/gltf/Xbot.glb',z=>HZ=z)},undefined,e=>console.warn('modelo humano indisponível',e))).catch(e=>console.warn('carregador indisponível',e));
+const EYE=new THREE.MeshBasicMaterial({color:0xff2a12,fog:false}),EG=new THREE.SphereGeometry(.028,8,6),ZC=[0x4f6b32,0x5e5a44,0x3d5a3e];
+function skin(h){const zb=h.tint!==0xffffff,src=zb?HZ:h.fem&&HF?HF:HG,md=THREE.SkeletonUtils.clone(src.scene),bone=n=>md.getObjectByName('mixamorig'+n),p1=new THREE.Vector3(),p2=new THREE.Vector3();
+ md.updateMatrixWorld(true);bone('LeftToeBase').getWorldPosition(p1);bone('LeftFoot').getWorldPosition(p2);md.rotation.y=p1.z<p2.z?Math.PI:0;
  h.m.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.visible=false});
- md.traverse(o=>{if(o.isMesh){const k=o.material.name+h.tint;if(!HM[k]){HM[k]=o.material.clone();HM[k].color.setHex(h.tint);HM[k].roughness=.9;HM[k].metalness=0}o.material=HM[k];o.frustumCulled=false;o.receiveShadow=true}});
- h.m.add(md);const mx=new THREE.AnimationMixer(md),act={};for(const n of['Idle','Walk','Run']){act[n]=mx.clipAction(HG.animations.find(c=>c.name==n));act[n].play().setEffectiveWeight(n=='Idle'?1:0);act[n].time=Math.random()}
+ md.traverse(o=>{if(o.isMesh){if(zb){const j=/Joints/.test(o.material.name),c=j?0x4a120c:ZC[h.zv];const k=(j?'zj':'zs')+c;if(!HM[k]){HM[k]=o.material.clone();HM[k].color.setHex(c).convertSRGBToLinear();HM[k].roughness=1;HM[k].metalness=0}o.material=HM[k];o.frustumCulled=false;return}const k=o.material.name+h.tint+(src===HF?'f':'');if(!HM[k]){HM[k]=o.material.clone();HM[k].color.setHex(h.tint);HM[k].roughness=.9;HM[k].metalness=0}o.material=HM[k];o.frustumCulled=false;o.receiveShadow=true}});
+ if(zb){md.updateMatrixWorld(true);const hd=bone('Head');for(const x of[-.035,.035]){const eye=new THREE.Mesh(EG,EYE);hd.getWorldPosition(eye.position);eye.position.x+=x;eye.position.y+=.085;eye.position.z+=.14;md.add(eye);md.updateMatrixWorld(true);hd.attach(eye)}h.bend=[[bone('Spine'),.28],[bone('Spine1'),.22],[bone('Head'),-.3]].map(([b,a])=>({b,a,q:b.quaternion.clone()}))}
+ h.m.add(md);const mx=new THREE.AnimationMixer(md),act={};for(const n of['Idle','Walk','Run']){act[n]=mx.clipAction(src.animations.find(c=>c.name.toLowerCase()==n.toLowerCase()));act[n].play().setEffectiveWeight(n=='Idle'?1:0);act[n].time=Math.random()}
  h.arm=h.a.map(a=>{const sd=a.position.x>0?'Left':'Right';return['Arm','ForeArm','Hand'].map(n=>md.getObjectByName('mixamorig'+sd+n))});
  Object.assign(h,{md,mx,act,sp:0,px:h.g.position.x,pz:h.g.position.z})}
 const V1=new THREE.Vector3(),V2=new THREE.Vector3(),Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion();
 function aimBone(b,c,dir){b.updateWorldMatrix(true,true);b.getWorldPosition(V1);c.getWorldPosition(V2).sub(V1).normalize();Q1.setFromUnitVectors(V2,dir);b.getWorldQuaternion(Q2).premultiply(Q1);b.quaternion.copy(b.parent.getWorldQuaternion(Q1).invert().multiply(Q2));b.updateWorldMatrix(false,true)}
-function updHumans(dt){if(!HG||!(dt>0))return;for(let i=HU.length-1;i>=0;i--){const h=HU[i];if(!h.g.parent){HU.splice(i,1);continue}
- if(!h.md)skin(h);const x=h.g.position.x,z=h.g.position.z,d=Math.hypot(x-cam.position.x,z-cam.position.z),v=Math.hypot(x-h.px,z-h.pz)/dt;if(v>.3)h.back=(x-h.px)*Math.sin(h.g.rotation.y)+(z-h.pz)*Math.cos(h.g.rotation.y)<-.3*v*dt;h.px=x;h.pz=z;
+function updHumans(dt){if(!HG||!HZ||!(dt>0))return;for(let i=HU.length-1;i>=0;i--){const h=HU[i];if(!h.g.parent){HU.splice(i,1);continue}
+ if(!h.md){h.zv=HU.length%3;skin(h)}const x=h.g.position.x,z=h.g.position.z,d=Math.hypot(x-cam.position.x,z-cam.position.z),v=Math.hypot(x-h.px,z-h.pz)/dt;if(v>.3)h.back=(x-h.px)*Math.sin(h.g.rotation.y)+(z-h.pz)*Math.cos(h.g.rotation.y)<-.3*v*dt;h.px=x;h.pz=z;
  h.md.visible=d<50;if(d>=50)continue;h.md.traverse(o=>{if(o.isMesh)o.castShadow=d<20});
  h.sp+=((v<12?v:0)-h.sp)*Math.min(1,dt*8);const sp=h.sp,w=cl(sp/.8,0,1),r=cl((sp-2.6)/1.6,0,1),dead=Math.abs(h.m.rotation.x)>1;
- h.act.Idle.setEffectiveWeight(1-w);h.act.Walk.setEffectiveWeight(w*(1-r));h.act.Run.setEffectiveWeight(w*r);h.act.Walk.timeScale=cl(sp/1.6,.6,1.8);h.act.Run.timeScale=cl(sp/4.5,.7,1.4);if(h.back){h.act.Walk.timeScale*=-1;h.act.Run.timeScale*=-1}h.mx.update(dead?0:dt);
+ h.act.Idle.setEffectiveWeight(1-w);h.act.Walk.setEffectiveWeight(w*(1-r));h.act.Run.setEffectiveWeight(w*r);h.act.Walk.timeScale=cl(sp/1.6,.6,1.8);h.act.Run.timeScale=cl(sp/4.5,.7,1.4);if(h.back){h.act.Walk.timeScale*=-1;h.act.Run.timeScale*=-1}if(h.bend)for(const o of h.bend)o.b.quaternion.copy(o.q);h.mx.update(dead?0:dt);if(h.bend)for(const o of h.bend){o.q.copy(o.b.quaternion);o.b.rotateX(o.a)}
  h.a.forEach((a,k)=>{const[up,fore,hand]=h.arm[k];if(!up)return;if(a.rotation.x<-.6){a.updateWorldMatrix(true,false);const dir=new THREE.Vector3(0,-1,0).applyQuaternion(a.getWorldQuaternion(new THREE.Quaternion()));aimBone(up,fore,dir);aimBone(fore,hand,dir)}
   if(k==1){hand.updateWorldMatrix(true,false);hand.getWorldPosition(V1);h.m.worldToLocal(V1);V2.set(0,-.75,0).applyQuaternion(a.quaternion);a.position.copy(V1).sub(V2)}})}}
 function human(sh,pa,sk,hr,face){face.hero=[0xe0b48a,0xd8b08c].includes(sk);const g=new THREE.Group(),m=new THREE.Group();g.add(m);bx(.6,.7,.35,sh,0,1.25,0,m);const hd=bx(.3,.3,.3,sk,0,1.8,0,m);hd.material=[M(sk),M(sk),M(hr),M(sk),face,M(hr)];
  const o={g,m,ph:0,l:[limb(.22,.85,pa,-.15,.85,m),limb(.22,.85,pa,.15,.85,m)],a:[limb(.18,.7,sh,-.4,1.55,m),limb(.18,.7,sh,.4,1.55,m)]};S.add(g);o.tint=face.hero?0xffffff:0x7d9470;HU.push(o);return o}
 const P={x:0,z:30,hp:100,vx:0,vz:0,fa:0,cd:0,rl:0,knf:0,kick:0,inv:0,r:.45,dead:0};{const h=human(0x3b2a1e,0x2d3238,0xe0b48a,0x2b1b12,faceM(0xe0b48a,1));Object.assign(P,h);HU[HU.indexOf(h)]=P}
-function mkGuns(a){const bw=new THREE.Group();bx(.06,.6,.08,0x3a2a1a,0,-.85,0,bw);bx(.6,.04,.04,0x3a2a1a,0,-1.05,0,bw);a.add(bw);const gs={pist:bx(.07,.28,.1,0x1a1a1a,0,-.75,0,a),shot:bx(.08,.8,.1,0x2a2018,0,-1,0,a),rifle:bx(.07,1.1,.1,0x1c1c1c,0,-1.1,0,a),smg:bx(.09,.4,.14,0x222222,0,-.8,0,a),bow:bw,knife:bx(.03,.4,.08,0xcccccc,0,-.9,0,a)};Object.values(gs).forEach(g=>g.traverse(o=>o.userData.keep=1));return gs}
+// cada arma tem peças e cores próprias (no braço, -y é a frente e +z é o topo)
+const GP={
+ pist:[[.07,.3,.08,0x23252a,0,-.84,.04],[.05,.07,.15,0x5a3820,0,-.73,-.06],[.035,.05,.035,0xb8bcc4,0,-1,.045],[.02,.03,.03,0xff5040,0,-.95,.095]],
+ shot:[[.05,.75,.06,0x9aa0a8,-.028,-1.12,.05],[.05,.75,.06,0x9aa0a8,.028,-1.12,.05],[.12,.22,.09,0x7a4a22,0,-1.08,-.02],[.11,.28,.11,0x303236,0,-.77,.02],[.08,.3,.14,0x7a4a22,0,-.52,-.04]],
+ rifle:[[.04,.85,.045,0x1c1e22,0,-1.3,.05],[.1,.45,.1,0x4d5a38,0,-.78,.02],[.07,.4,.07,0x0c0d10,0,-.88,.15],[.085,.05,.085,0x4ab0ff,0,-1.1,.15],[.07,.28,.15,0x4d5a38,0,-.48,-.03],[.05,.08,.14,0x23252a,0,-.86,-.09]],
+ smg:[[.09,.38,.13,0x34363c,0,-.84,.03],[.05,.22,.05,0x0c0d10,0,-1.13,.05],[.055,.08,.24,0xd0a040,0,-.92,-.14],[.055,.08,.14,0x0c0d10,0,-.72,-.09],[.04,.22,.04,0x808488,0,-.55,.08]],
+ bow:[[.07,.6,.07,0x6a4424,0,-.88,0],[.66,.05,.05,0x2c2e33,0,-1.12,.02],[.6,.012,.012,0xe8e0c8,0,-.98,.04],[.025,.45,.025,0xc8ccd0,0,-1.05,.06],[.06,.09,.06,0xff6a18,0,-1.31,.06]],
+ knife:[[.045,.16,.06,0x4a2c18,0,-.76,0],[.05,.035,.17,0xb08a30,0,-.855,0],[.018,.38,.09,0xdfe6ee,0,-1.06,0],[.02,.3,.02,0x8a929c,0,-1.02,.03]]};
+const gunModel=(k,p)=>{const g=new THREE.Group();for(const[w,h,d,c,x,y,z]of GP[k])bx(w,h,d,c,x,y,z,g);p.add(g);return g};
+function mkGuns(a){const gs={};for(const k in GP){gs[k]=gunModel(k,a);gs[k].traverse(o=>o.userData.keep=1)}return gs}
 function showGuns(g,cur,kn){for(const k in g)g[k].visible=k=='knife'?kn:(k==cur&&!kn)}
 const gun=mkGuns(P.a[1]);
 const W={pist:{n:'Pistola',mag:12,dmg:34,rate:.3,sp:.012,rng:60,pel:1,rl:1.4,snd:'pist',crit:2.5},shot:{n:'Escopeta',mag:6,dmg:17,rate:.95,sp:.07,rng:28,pel:7,rl:2.4,snd:'shot',kb:1},rifle:{n:'Rifle de precisão',mag:5,dmg:130,rate:1.3,sp:.003,rng:110,pel:1,rl:2.8,snd:'rif',pen:2,crit:2},smg:{n:'Submetralhadora',mag:30,dmg:13,rate:.09,sp:.02,rng:45,pel:1,rl:1.9,snd:'smg',auto:1},bow:{n:'Besta incendiária',mag:1,dmg:55,rate:.8,sp:.006,rng:70,pel:1,rl:1.5,snd:'bow',fire:1,silent:1,drop:.0006}};
@@ -229,7 +258,16 @@ function hurtE(e,dmg,head,x,y,z){if(e.dead)return;if(MP&&!isHost){netH({t:'hit',
  if(e.hp<=0){e.dead=1;e.dt=0;kills++;if(e.ty=='x')boomZ(e);if(rnd()<.45)drop(e.x,e.z);}}
 const PT=[['pist','Munição 9mm',0xe0c040],['shot','Cartuchos',0xc04030],['herb','Erva verde',0x3ac060],['sup','Caixa de suprimentos',0xffa030],['rifle','Rifle de precisão',0x9ab0c0],['smg','Submetralhadora',0xd0a040],['bow','Virotes incendiários',0xe07030]];
 function drop(x,z,t){const pl=[0,1,2];if(INV.rifle)pl.push(4);if(INV.smg)pl.push(5);if(INV.bow)pl.push(6);const k=t==null?pl[rnd()*pl.length|0]:t;mkPK(++pid,k,x,z)}
-function mkPK(id,k,x,z){PK.push({id,k,m:bx(k==3?.6:.35,k==3?.45:.25,k==3?.6:.35,PT[k][2],x,.4,z)})}
+const RGE=new THREE.RingGeometry(.34,.44,20);
+function mkPK(id,k,x,z){const m=new THREE.Group(),t=PT[k][0];m.position.set(x,.4,z);S.add(m);
+ const box=(w,h,d,c,px,py,pz)=>bx(w,h,d,c,px,py,pz,m),cyl=(r1,r2,h,c,px,py,pz,n=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),M(c));o.position.set(px,py,pz);o.castShadow=true;m.add(o)};
+ if(t=='pist'){box(.36,.18,.24,0x6b6430,0,-.06,0);box(.37,.05,.25,0xe0c040,0,.01,0);for(let i=-1;i<2;i++){cyl(.035,.035,.12,0xc89838,i*.09,.09,0);cyl(.005,.035,.06,0xb06a30,i*.09,.18,0)}}
+ else if(t=='shot')for(const[px,pz]of[[-.1,-.06],[.1,-.06],[0,.09]]){cyl(.065,.065,.2,0xc0281c,px,.03,pz);cyl(.07,.07,.06,0xd0a848,px,-.1,pz)}
+ else if(t=='herb'){cyl(.16,.11,.18,0x8a4a28,0,-.1,0);for(let i=0;i<7;i++){const a=i*.9,r=i?.09:0;cyl(0,.07,.28-r,i%2?0x3ac060:0x1f8a3a,Math.cos(a)*r,.12,Math.sin(a)*r,5)}}
+ else if(t=='sup'){box(.6,.4,.6,0x8a6030,0,0,0);for(const px of[-.2,.2])box(.07,.42,.62,0x3a2c1c,px,0,0);box(.28,.02,.09,0xd02020,0,.21,0);box(.09,.02,.28,0xd02020,0,.211,0)}
+ else{const g=gunModel(t,m);g.position.set(0,0,1.15);g.rotation.x=Math.PI/2;g.scale.setScalar(1.25)}
+ const ring=new THREE.Mesh(RGE,new THREE.MeshBasicMaterial({color:PT[k][2],transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=-.3;m.add(ring);
+ PK.push({id,k,m})}
 function say(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=2}
 function newGame(){E.forEach(e=>S.remove(e.g));E.length=0;PK.forEach(p=>S.remove(p.m));PK.length=0;kills=0;DR.forEach(d=>setDoor(d,0));PJ.forEach(p=>S.remove(p.m));PJ.length=0;PR.forEach(p=>S.remove(p.m));PR.length=0;clearTimeout(deathT);eid=0;pid=0;
  INV={cur:'pist',pist:{mag:12,res:36},shot:{mag:6,res:12},herb:1};tod=.02;mi=0;sup=0;bellT=0;told={};atT=0;spT=8;spB=0;t0=performance.now();$('as').classList.remove('on');Object.assign(P,{x:0,z:30,hp:100,vx:0,vz:0,cd:0,rl:0,knf:0,inv:0,dead:0,fa:Math.PI});P.g.visible=true;cy=0;cp=.05;AIM=fire=false;
@@ -241,8 +279,9 @@ function mkAnimals(){AN.forEach(a=>S.remove(a.g));AN.length=0;for(let i=0;i<6;i+
 function shoot(){const w=W[INV.cur],ws=INV[INV.cur];if(P.rl>0||P.cd>0||P.knf>0)return;if(ws.mag<=0){SND.clk();P.cd=.4;reload();return}
  ws.mag--;P.fh=1;cp=Math.min(.6,cp+(w.snd=='rif'?.04:INV.cur=='shot'?.035:.007));P.cd=w.rate;P.kick=1;SND[w.snd]();if(MP)netA({t:'shot',w:INV.cur,sx:P.x,sz:P.z,fa:P.fa});noise(P.x,P.z,w.silent?0:w.snd=='rif'?60:w.snd=='smg'?44:38);if(!w.silent){mfl.intensity=4;flashT=.06}if(w.auto){bl=Math.min(1.2,bl+.12);cp=cl(cp+.008,-.7,.6)}
  const spr=w.sp*(aim?1:2.5)+Math.hypot(P.vx,P.vz)*.004+(w.auto?bl*.03:0);
- for(let k=0;k<w.pel;k++){const d=dirv(cy+(rnd()-.5)*spr*2,cp+(rnd()-.5)*spr*2),o={x:cam.position.x+d.x*3,y:cam.position.y+d.y*3,z:cam.position.z+d.z*3};let hit=null,bs=w.rng,hy=0;const hl=[];
-  for(let s=1;s<=w.rng;s+=.5){const px=o.x+d.x*s,py=o.y+d.y*s-(w.drop||0)*s*s,pz=o.z+d.z*s;if(py<0){bs=s;break}
+ const pb=E.filter(e=>{const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;return !e.dead&&d<1.9&&-(dx*Math.sin(cy)+dz*Math.cos(cy))/d>.45&&reach(P,e)}).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
+ for(let k=0;k<w.pel;k++){const d=dirv(cy+(rnd()-.5)*spr*2,cp+(rnd()-.5)*spr*2),t0=Math.max(0,(P.x-cam.position.x)*d.x+(1.5-cam.position.y)*d.y+(P.z-cam.position.z)*d.z-.3),o={x:cam.position.x+d.x*t0,y:cam.position.y+d.y*t0,z:cam.position.z+d.z*t0};let hit=null,bs=w.rng,hy=0;const hl=[];
+  for(let s=.25;s<=w.rng;s+=.5){let px=o.x+d.x*s,py=o.y+d.y*s-(w.drop||0)*s*s,pz=o.z+d.z*s;if(pb&&!hl.length&&!pb.dead){px=pb.x;py=1.3;pz=pb.z}if(py<0){bs=s;break}
    if(B.some(b=>Math.abs(px-b.x)<b.hx&&Math.abs(pz-b.z)<b.hz&&py<b.h)||C.some(c=>(px-c.x)**2+(pz-c.z)**2<.2&&py<7)){bs=s;break}
    const e=E.find(e=>!e.dead&&!hl.includes(e)&&Math.hypot(px-e.x,pz-e.z)<e.r+.1&&py>0&&py<(e.big?2.5:1.95));if(e){hl.push(e);const hh=py/(e.big?1.3:1)>1.55;hurtE(e,w.dmg*Math.max(.35,1-s/(w.rng*1.3))*(hh?(w.crit||1.8):1),hh,px,py,pz);if(MP&&!isHost){if(w.fire||w.kb)netH({t:'fx',id:e.id,b:w.fire?1:0,k:w.kb?1:0,px:P.x,pz:P.z})}else{if(w.fire)e.burn=5;if(w.kb){const q=Math.hypot(e.x-P.x,e.z-P.z)||1;e.stun=Math.max(e.stun,.9);e.x+=(e.x-P.x)/q*.5;e.z+=(e.z-P.z)/q*.5}}if(hl.length>=(w.pen||1)){bs=s;break}}}
   }}
@@ -291,8 +330,8 @@ function upE(e,dt){if(MP&&!isHost){clientE(e,dt);return}
   if(!clearL(e.x,e.z,gx,gz)){if(e.pt<=0||(e.wp&&Math.hypot(e.wp[0]-e.x,e.wp[1]-e.z)<.3)){e.pt=.5+rnd()*.2;e.wp=path(e.x,e.z,gx,gz)}if(e.wp){gx=e.wp[0];gz=e.wp[1]}}else e.wp=null;
   const dx=gx-e.x,dz=gz-e.z,d=Math.hypot(dx,dz)||1;let ux=dx/d,uz=dz/d;
   if(e.sl>0){e.sl-=dt;const a=1.2*e.sd,cs=Math.cos(a),sn=Math.sin(a),r=ux*cs-uz*sn;uz=ux*sn+uz*cs;ux=r}
-  if(e.wnd>0){e.wnd-=dt;if(T){e.fx=T.x-e.x;e.fz=T.z-e.z}if(e.wnd<=0){if(T&&dP<2.1)hitPl(T,e.dm||(e.big?28:14));e.cd=1.1}}
-  else if(e.tt>0&&T&&dP<1.8){e.fx=T.x-e.x;e.fz=T.z-e.z;if(e.cd<=0)e.wnd=.55}
+  if(e.wnd>0){e.wnd-=dt;if(T){e.fx=T.x-e.x;e.fz=T.z-e.z}if(e.wnd<=0){if(T&&dP<2.1&&reach(e,T))hitPl(T,e.dm||(e.big?28:14));e.cd=1.1}}
+  else if(e.tt>0&&T&&dP<1.8&&reach(e,T)){e.fx=T.x-e.x;e.fz=T.z-e.z;if(e.cd<=0)e.wnd=.55}
   else if(e.ty=='s'&&e.tt>0&&T&&dP>5&&dP<17&&los(e,T)){e.fx=T.x-e.x;e.fz=T.z-e.z;if(e.cd<=0){e.cd=2.2;spit(e,T)}}
   else if(e.tt>0&&gd<1.2&&dP>3)e.tt=0;
   else{sp=v;const ox=e.x,oz=e.z;e.x+=(ux+Math.sin(e.ph*.7+e.sd)*(e.wp?0:.15))*sp*dt;e.z+=(uz+Math.cos(e.ph*.7)*(e.wp?0:.15))*sp*dt;res(e,e.r);if(Math.hypot(e.x-ox,e.z-oz)<sp*dt*.4){e.sl=.35;e.pt=0;e.sd=-e.sd;const di=doorNear(e.x,e.z,2.2);if(di!=null)setDoor(DR[di],1)}e.fx=ux;e.fz=uz}}
@@ -377,7 +416,7 @@ function updRP(dt){for(const id in RP){const o=RP[id],k=Math.min(1,dt*12);o.x+=(
  o.m.rotation.x=o.dead?-1.5:spd>4?.18:0;showGuns(o.gn,o.cur,!!o.knf);o.g.visible=!!o.inited;o.g.position.set(o.x,0,o.z);o.g.rotation.y=o.fa;
  if(spd>.5){o.sc=(o.sc||0)-dt*spd;if(o.sc<=0){o.sc=1.6;if(Math.hypot(o.x-P.x,o.z-P.z)<20)SND.step()}}}}
 function netTick(dt){if(!MP||!sock)return;sendT-=dt;
- if(sendT<=0){sendT=.066;sock.emit('st',{x:+P.x.toFixed(2),z:+P.z.toFixed(2),fa:+P.fa.toFixed(2),vx:+P.vx.toFixed(1),vz:+P.vz.toFixed(1),aim:aim?1:0,rl:P.rl>0?1:0,knf:P.knf>0?1:0,cur:INV.cur,dead:P.dead?1:0,hp:P.hp|0,cp:+cp.toFixed(2)})}
+ if(sendT<=0){sendT=.066;sock.emit('st',{x:+P.x.toFixed(2),z:+P.z.toFixed(2),fa:+P.fa.toFixed(2),vx:+P.vx.toFixed(1),vz:+P.vz.toFixed(1),aim:aim?1:0,rl:P.rl>0?1:0,knf:P.knf>0?1:0,cur:INV.cur,sx:SEX,dead:P.dead?1:0,hp:P.hp|0,cp:+cp.toFixed(2)})}
  updRP(dt);
  if(isHost){snapT-=dt;if(snapT<=0){snapT=.1;sock.emit('snap',{t:+tod.toFixed(4),mi,sup,bl:bellT,
   E:E.map(e=>[e.id,e.ty,+e.x.toFixed(2),+e.z.toFixed(2),e.hp|0,e.dead?1:0,e.stun>0?1:0,e.burn>0?1:0,e.wnd>0?1:0,+Math.atan2(e.fx||0,e.fz||1).toFixed(2),e.tt>0?1:0]),
@@ -402,7 +441,7 @@ function hook(){
  sock.on('start',r=>{ROOM=r;MP=true;isHost=r.host==myId;syncRP();mpBegin()});
  sock.on('kicked',()=>{leaveRoom();mpMsg('O anfitrião removeu você da sala.')});
  sock.on('promoted',()=>{isHost=true;enemyPromote();say('Você agora é o anfitrião')});
- sock.on('st',m=>{const o=m&&RP[m.id];if(!o||![m.x,m.z,m.fa,m.vx,m.vz].every(Number.isFinite)||!(m.cur in W))return;Object.assign(o,{tx:m.x,tz:m.z,tfa:m.fa,vx:m.vx,vz:m.vz,aim:m.aim,rl:m.rl,knf:m.knf,cur:m.cur,dead:m.dead,hp:m.hp,cp:m.cp});if(!o.inited){o.x=m.x;o.z=m.z;o.fa=m.fa;o.inited=1}});
+ sock.on('st',m=>{const o=m&&RP[m.id];if(!o||![m.x,m.z,m.fa,m.vx,m.vz].every(Number.isFinite)||!(m.cur in W))return;if(!!o.fem!=(m.sx=='f')){o.fem=m.sx=='f';reskin(o)}Object.assign(o,{tx:m.x,tz:m.z,tfa:m.fa,vx:m.vx,vz:m.vz,aim:m.aim,rl:m.rl,knf:m.knf,cur:m.cur,dead:m.dead,hp:m.hp,cp:m.cp});if(!o.inited){o.x=m.x;o.z=m.z;o.fa=m.fa;o.inited=1}});
  sock.on('snap',applySnap);
  sock.on('a',m=>{if(m.t=='revive'){const o=RP[m.from];if(m.to==myId&&P.dead&&o&&Math.hypot(o.x-P.x,o.z-P.z)<4){clearTimeout(deathT);P.hp=40;P.dead=0;P.inv=2;P.m.rotation.x=0;say('Seu parceiro reanimou você')}}else if(m.t=='shot'&&RP[m.from]&&Object.hasOwn(W,m.w)){SND[W[m.w].snd]();mfl.position.set(m.sx,1.5,m.sz);mfl.intensity=3;flashT=.05}else if(m.t=='win')go('win')});
  sock.on('t',m=>{if(m.t=='hurt'&&m.n>0)hurtP(Math.min(+m.n,100));else if(m.t=='got'&&INV&&PT[m.k])applyPick(m.k)});
@@ -451,6 +490,7 @@ function go(a){if(a=='new'){if(MP){if(isHost&&sock)sock.emit('start');return}ini
  else if(a=='over'){if(document.exitPointerLock)document.exitPointerLock();$('os').textContent='Você derrubou '+kills+' infectados.';setState('over')}else if(a=='win'){if(document.exitPointerLock)document.exitPointerLock();setState('win')}
  else if(a=='help'){if(state=='play'||state=='pause'){if(document.exitPointerLock)document.exitPointerLock();showHelp();setState('help')}}else if(a=='pause'){if(state=='play'){if(document.exitPointerLock)document.exitPointerLock();setState('pause')}}else if(a=='inv'){if(state=='play'){if(document.exitPointerLock)document.exitPointerLock();showInv();setState('inv')}}}
 addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('#lz,#jz,.b'))e.preventDefault()},{passive:false});addEventListener('dblclick',e=>e.preventDefault());
+document.querySelectorAll('[data-sx]').forEach(b=>b.addEventListener('click',()=>setSex(b.dataset.sx)));setSex(SEX);
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state=='play'&&!TOUCH)go('pause')});
 addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Tab'){e.preventDefault();if(state=='inv')go('resume');else go('inv')}if(state!='play')return;
