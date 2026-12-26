@@ -1,0 +1,21 @@
+{
+  "name": "Polyy.AI 3D Zombies Pack",
+  "license": "CC0-1.0",
+  "status": "runtime-integrated-binary-assets-pending-upload",
+  "format": "glb",
+  "modelCount": 16,
+  "animations": [
+    "Zombie Idle",
+    "Zombie Shamble",
+    "Zombie Drag",
+    "Zombie Reach",
+    "Zombie Attack"
+  ],
+  "rigBones": 52,
+  "assetDirectory": "assets/models/zombies/rigged/",
+  "loadStrategy": "lazy-per-variant-with-cache",
+  "mixer": "one AnimationMixer per cloned skinned character",
+  "fallback": "procedural zombie",
+  "deathAnimation": false,
+  "notes": "index.html now connects the five clips to enemy AI. Upload all 16 GLB binaries from the supplied archive to assetDirectory before the realistic models can render."
+}
