@@ -62,6 +62,8 @@ input{font:inherit;font-size:20px;text-align:center;background:#000a;color:var(-
 #mm,#jm{color:var(--amber);font-size:16px;max-width:36ch}
 .mpb{display:none}body.mpok .mpb{display:inline-block}
 #pc{position:absolute;right:14px;top:calc(98px + env(safe-area-inset-top,0px));font-size:15px}
+.ov,.ov *,#lz,#jz,.b{touch-action:manipulation}
+#lz,#jz,.b{touch-action:none}
 </style></head><body>
 <canvas id="c"></canvas><div id="vg"></div><div id="sco"></div><div id="dm"></div>
 <div id="hud"><div id="hb"><i></i></div><div id="ob"></div><div id="cx"></div><div id="wp"></div><div id="pc"></div><div id="msg"></div><div id="ip"></div><div id="nv"><i></i><b></b></div><div id="as"><canvas id="ap" width="44" height="44"></canvas><div><b>Lia, no rádio</b><span id="at"></span></div></div></div>
@@ -173,7 +175,7 @@ function showGuns(g,cur,kn){for(const k in g)g[k].visible=k=='knife'?kn:(k==cur&
 const gun=mkGuns(P.a[1]);
 const W={pist:{n:'Pistola',mag:12,dmg:34,rate:.3,sp:.012,rng:60,pel:1,rl:1.4,snd:'pist',crit:2.5},shot:{n:'Escopeta',mag:6,dmg:17,rate:.95,sp:.07,rng:28,pel:7,rl:2.4,snd:'shot',kb:1},rifle:{n:'Rifle de precisão',mag:5,dmg:130,rate:1.3,sp:.003,rng:110,pel:1,rl:2.8,snd:'rif',pen:2,crit:2},smg:{n:'Submetralhadora',mag:30,dmg:13,rate:.09,sp:.02,rng:45,pel:1,rl:1.9,snd:'smg',auto:1},bow:{n:'Besta incendiária',mag:1,dmg:55,rate:.8,sp:.006,rng:70,pel:1,rl:1.5,snd:'bow',fire:1,silent:1,drop:.0006}};
 const NPC=human(0x6a4a8a,0x3a3028,0xd8b08c,0x6a6a6a,faceM(0xd8b08c,1));NPC.g.position.set(5,0,-60);NPC.g.rotation.y=Math.PI;B.push({x:5,z:-60,hx:.4,hz:.4,h:2});
-let INV,cy=0,cp=.05,AIM=false,fire=false,aim=false,ad=0,kills=0,msgT=0,stepT=0,beatT=0,hurtT=0,flashT=0,state='menu',mv={x:0,y:0},K={},tod=.02,nk=1,dk=0,mi=0,sup=0,bellT=0,told={},atT=0,tipT=0,spT=0,spB=0,t0=0,bl=0;
+let deathT,INV,cy=0,cp=.05,AIM=false,fire=false,aim=false,ad=0,kills=0,msgT=0,stepT=0,beatT=0,hurtT=0,flashT=0,state='menu',mv={x:0,y:0},K={},tod=.02,nk=1,dk=0,mi=0,sup=0,bellT=0,told={},atT=0,tipT=0,spT=0,spB=0,t0=0,bl=0;
 const ZSH=[0x4a4033,0x5a3a30,0x39434a,0x55503a],ZPA=[0x2e2a26,0x3a3328],ZSK=[0xb7b9a5,0xa9b394,0xc4b79e];
 function mkEnemy0(x,z,big,sh,sk0){const sk=sk0||ZSK[rnd()*3|0],o=human(sh||ZSH[rnd()*4|0],ZPA[rnd()*2|0],sk,0x1c1812,faceM(sk,0));if(big)o.g.scale.setScalar(1.3);
  if(!big&&rnd()<.5){bx(.06,.9,.1,0x3b2a1e,0,-.7,.1,o.a[1]);bx(.25,.18,.05,0x777777,0,-1.1,.1,o.a[1])}
@@ -188,7 +190,7 @@ const PT=[['pist','Munição 9mm',0xe0c040],['shot','Cartuchos',0xc04030],['herb
 function drop(x,z,t){const pl=[0,1,2];if(INV.rifle)pl.push(4);if(INV.smg)pl.push(5);if(INV.bow)pl.push(6);const k=t==null?pl[rnd()*pl.length|0]:t;mkPK(++pid,k,x,z)}
 function mkPK(id,k,x,z){PK.push({id,k,m:bx(k==3?.6:.35,k==3?.45:.25,k==3?.6:.35,PT[k][2],x,.4,z)})}
 function say(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=2}
-function newGame(){E.forEach(e=>S.remove(e.g));E.length=0;PK.forEach(p=>S.remove(p.m));PK.length=0;kills=0;DR.forEach(d=>setDoor(d,0));eid=0;pid=0;
+function newGame(){E.forEach(e=>S.remove(e.g));E.length=0;PK.forEach(p=>S.remove(p.m));PK.length=0;kills=0;DR.forEach(d=>setDoor(d,0));PJ.forEach(p=>S.remove(p.m));PJ.length=0;PR.forEach(p=>S.remove(p.m));PR.length=0;clearTimeout(deathT);eid=0;pid=0;
  INV={cur:'pist',pist:{mag:12,res:36},shot:{mag:6,res:12},herb:1};tod=.02;mi=0;sup=0;bellT=0;told={};atT=0;spT=8;spB=0;t0=performance.now();$('as').classList.remove('on');Object.assign(P,{x:0,z:30,hp:100,vx:0,vz:0,cd:0,rl:0,knf:0,inv:0,dead:0,fa:Math.PI});P.g.visible=true;cy=0;cp=.05;AIM=fire=false;
  mkAnimals();if(MP&&!isHost)return;HS.forEach(([x,z,w,d],i)=>{mkEnemy(x-w/2-2,z+d/2+3);mkEnemy(x+w/2+2,z-d/2-3);drop(x+2,z+d/2+2,i%3)});
  for(let i=0;i<4;i++)mkEnemy(-8+i*5,-44-rnd()*3);mkEnemy(0,-42,true);mkEnemy(-14,-52,true);mkEnemy(14,-52,true);[[54,17],[-54,8],[-30,-62],[58,30],[-48,-4],[-20,56],[30,-52],[-9,-14],[33,-50],[-7,-17]].forEach(([x,z])=>mkEnemy(x,z));
@@ -209,7 +211,7 @@ function swap(k){const ow=['pist','shot','rifle','smg','bow'].filter(q=>INV[q]),
 function herb(){if(INV.herb>0&&P.hp<100){INV.herb--;P.hp=Math.min(100,P.hp+45);SND.pick();say('Você usou uma erva verde')}}
 function knife(){if(P.knf>0||P.rl>0)return;P.knf=.4;nz(.12,3000,.4,'highpass');noise(P.x,P.z,6);const f={x:Math.sin(P.fa),z:Math.cos(P.fa)};
  for(const e of E){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<2.3&&(dx*f.x+dz*f.z)/d>.2){hurtE(e,e.stun>0?120:22,false,e.x,1.4,e.z);if(e.stun<=0)e.stun=.6}}}
-function hurtP(n){if(P.inv>0||P.dead)return;P.hp-=n;P.inv=.7;hurtT=.6;SND.hurt();if(P.hp<=0){P.hp=0;P.dead=1;P.m.rotation.x=-1.5;if(MP){say('Você caiu. Reaparece em 5 s');setTimeout(()=>{P.hp=100;P.dead=0;P.x=0;P.z=30;P.vx=P.vz=0},5000)}else setTimeout(()=>go('over'),900)}}
+function hurtP(n){if(P.inv>0||P.dead)return;P.hp-=n;P.inv=.7;hurtT=.6;SND.hurt();if(P.hp<=0){P.hp=0;P.dead=1;P.m.rotation.x=-1.5;if(MP){say('Você caiu. Reaparece em 5 s');deathT=setTimeout(()=>{P.hp=100;P.dead=0;P.x=0;P.z=30;P.vx=P.vz=0},5000)}else deathT=setTimeout(()=>go('over'),900)}}
 // ===== atualização =====
 function upP(dt){if(state!='play'){mv.x=mv.y=0;fire=false;AIM=false;for(const k in K)K[k]=0}const f={x:-Math.sin(cy),z:-Math.cos(cy)},rt={x:Math.cos(cy),z:-Math.sin(cy)};
  let ix=mv.x+(K.KeyD?1:0)-(K.KeyA?1:0),iy=mv.y+(K.KeyW?1:0)-(K.KeyS?1:0);const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
@@ -282,10 +284,10 @@ function tips(){if(atT>0)return;const nt=E.find(e=>!e.dead&&Math.hypot(e.x-P.x,e
  else if(P.hp<40&&INV.herb>0)tip('h','Sua vida está baixa. Use uma erva verde agora.');
  else if(P.hp<40)tip('hh','Sem ervas e ferido. Fuja e procure nas casas.');
  else if(tot<=8)tip('m','Pouca munição. A faca derruba quem já está atordoado.');
- else if(el>25000)tip('b','Eles ouvem os tiros. Mire na cabeça: o inimigo cambaleia e você ganha tempo.');
- else if(el>70000)tip('c','As casas têm porta. Entre e procure suprimentos, mas olhe os cantos.');
- else if(tod>=.25&&tod<.3)tip('d','Amanheceu! Com a luz eles ficam mais lentos. Hora das missões.');
- else if(tod>.68&&tod<.75&&mi<4)tip('e','O sol está caindo. Termine as missões antes da noite.')}
+ else if(!told.b&&el>25000)tip('b','Eles ouvem os tiros. Mire na cabeça: o inimigo cambaleia e você ganha tempo.');
+ else if(!told.c&&el>70000)tip('c','As casas têm porta. Entre e procure suprimentos, mas olhe os cantos.');
+ else if(!told.d&&tod>=.25&&tod<.3)tip('d','Amanheceu! Com a luz eles ficam mais lentos. Hora das missões.');
+ else if(!told.e&&tod>.68&&tod<.75&&mi<4)tip('e','O sol está caindo. Termine as missões antes da noite.')}
 function spawnEdge(){const a=rnd()*TAU;mkEnemy(Math.cos(a)*72,Math.sin(a)*72,rnd()<.12);const e=E[E.length-1];e.tt=14;e.tx=P.x;e.tz=P.z}
 function missions(dt){NPC.g.rotation.y=Math.atan2(P.x-5,P.z+60);
  if(!MP||isHost){updPJ(dt);if(mi==0&&tod>=.25&&tod<.7)advance();if(mi==1&&sup>=3)advance();
@@ -313,6 +315,9 @@ function upAn(dt){MIL.forEach(b=>b.rotation.z+=dt*.5);for(const a of AN){
  const ox=a.x,oz=a.z;a.x+=mx*sp*dt;a.z+=mz*sp*dt;res(a,a.r);if(Math.hypot(a.x-ox,a.z-oz)<sp*dt*.4)a.wt=0;a.g.position.set(a.x,0,a.z);a.g.rotation.y=Math.atan2(mx,mz)}}
 // ===== multiplayer online (Socket.IO) =====
 let MP=false,isHost=true,myId=null,sock=null,RP={},ROOM=null,sendT=0,snapT=0,eid=0,pid=0,pname='';
+const TK=Math.random().toString(36).slice(2)+Date.now().toString(36);
+function resume(){sock.emit('join',{code:ROOM.code,name:pname,token:TK},r=>{if(!r||!r.ok){leaveRoom();mpMsg('A conexão caiu e a sala não está mais disponível.');return}
+ ROOM=r.room;myId=r.id;isHost=r.room.host==myId;syncRP();renderRoom();if(r.room.started){if(!MP){MP=true;mpBegin()}else if(isHost)enemyPromote()}})}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const netH=m=>{if(sock)sock.emit('h',m)},netA=m=>{if(sock)sock.emit('a',m)},netT=(to,m)=>{if(sock)sock.emit('t',{...m,to})};
 const PCOL=[0x2a5a8a,0x8a2a2a,0x2a8a4a,0x8a6a2a,0x6a2a8a,0x2a8a8a,0x8a2a6a,0x5a5a5a];
@@ -356,17 +361,17 @@ function hook(){
  sock.on('h',onHost)}
 function mpMsg(t){$('mm').textContent=t;$('jm').textContent=t}
 function loadIO(url,cb){if(window.io&&!url)return cb();const s=document.createElement('script');s.src=url+'/socket.io/socket.io.js';s.onload=()=>cb();s.onerror=()=>cb('err');document.head.appendChild(s)}
-function mpConnect(cb){const url=($('srv').value||'').trim().replace(/\/$/,'');if(sock&&sock.connected)return cb();
+function mpConnect(cb){const url=($('srv').value||'').trim().replace(/\/$/,'');if(sock){if(sock.connected)return cb();mpMsg('Reconectando…');sock.once('connect',()=>{mpMsg('');cb()});return}
  loadIO(url,e=>{if(e||!window.io){mpMsg('Servidor indisponível. Rode o servidor Node.js (veja o README).');return}
-  sock=io(url||undefined,{transports:['websocket','polling']});sock.on('connect',()=>{myId=sock.id});sock.on('connect_error',()=>mpMsg('Não foi possível conectar ao servidor.'));hook();
+  sock=io(url||undefined,{transports:['websocket','polling']});sock.on('connect',()=>{myId=sock.id;if(ROOM)resume()});sock.on('disconnect',()=>{if(ROOM)$('lst').textContent='Conexão perdida. Reconectando…'});sock.on('connect_error',()=>mpMsg('Não foi possível conectar ao servidor.'));hook();
   if(sock.connected){myId=sock.id;cb()}else sock.once('connect',()=>{myId=sock.id;cb()})})}
 const nm=()=>$('nm').value.trim().slice(0,14)||'Jogador'+(Math.random()*90+10|0);
 function mpAct(a){
- if(a=='create')mpConnect(()=>{pname=nm();sock.emit('create',{name:pname},r=>{if(!r||!r.ok)return mpMsg('Não foi possível criar o mundo.');ROOM=r.room;myId=r.id;isHost=true;syncRP();setState('lobby');renderRoom()})});
+ if(a=='create')mpConnect(()=>{pname=nm();sock.emit('create',{name:pname,token:TK},r=>{if(!r||!r.ok)return mpMsg('Não foi possível criar o mundo.');ROOM=r.room;myId=r.id;isHost=true;syncRP();setState('lobby');renderRoom()})});
  else if(a=='join'){$('jc').value='';mpMsg('');setState('join');mpConnect(()=>{})}
  else if(a=='doJoin'){const c=$('jc').value.trim().toUpperCase();if(c.length!=6){$('jm').textContent='CÓDIGO INVÁLIDO';return}
-  mpConnect(()=>{pname=nm();sock.emit('join',{code:c,name:pname},r=>{if(!r||!r.ok){$('jm').textContent=r&&r.err||'CÓDIGO INVÁLIDO';return}ROOM=r.room;myId=r.id;isHost=false;syncRP();if(r.room.started){MP=true;mpBegin()}else{setState('lobby');renderRoom()}})})}
- else if(a=='start'){if(isHost&&sock)sock.emit('start')}
+  mpConnect(()=>{pname=nm();sock.emit('join',{code:c,name:pname,token:TK},r=>{if(!r||!r.ok){$('jm').textContent=r&&r.err||'CÓDIGO INVÁLIDO';return}ROOM=r.room;myId=r.id;isHost=false;syncRP();if(r.room.started){MP=true;mpBegin()}else{setState('lobby');renderRoom()}})})}
+ else if(a=='start'){if(!sock||!sock.connected)$('lst').textContent='Reconectando… tente de novo';else if(isHost)sock.emit('start')}
  else if(a=='copy')copyCode();
  else if(a=='leave')leaveRoom()}
 function copyCode(){const c=ROOM&&ROOM.code;if(!c)return;const f=()=>{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()};try{navigator.clipboard.writeText(c).catch(f)}catch(e){f()}$('lst').textContent='Código copiado';say('Código copiado')}
@@ -390,13 +395,14 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   LM.forEach(l=>l.intensity=(1.1+Math.sin(now/200+l.fl)*.25+(rnd()<.02?-.5:0))*nk);hud()}
  if(INV){upCam(dt);sky()}R.render(S,cam)}
 // ===== estados e entrada =====
-function setState(s){state=s;document.body.classList.toggle('play',s=='play');['menu','pause','inv','over','win','help','lobby','join'].forEach(i=>$(i).classList.toggle('on',i==s));if(s=='pause')renderRoom()}
+function setState(s){state=s;document.body.classList.toggle('play',s=='play');['menu','pause','inv','over','win','help','lobby','join'].forEach(i=>$(i).classList.toggle('on',i==s));if(s=='pause')renderRoom();document.querySelectorAll('.ov [data-go=new]').forEach(b=>{if(!b.closest('#menu'))b.style.display=ROOM&&!isHost?'none':''})}
 function showInv(){$('cards').innerHTML='';Object.keys(W).filter(k=>INV[k]).map(k=>[k,W[k].n]).forEach(([k,n])=>{const c=document.createElement('div');c.className='cd'+(INV.cur==k?' s':'');c.innerHTML=n+'<br>'+INV[k].mag+' / '+INV[k].res;c.onclick=()=>{swap(k);showInv()};$('cards').appendChild(c)});
  const h=document.createElement('div');h.className='cd';h.innerHTML='Erva verde<br>'+INV.herb;h.onclick=()=>{herb();showInv()};$('cards').appendChild(h);const f=document.createElement('div');f.className='cd';f.innerHTML='Faca<br>sempre com você';$('cards').appendChild(f)}
 function lock(){if(!TOUCH&&document.body.requestPointerLock)try{document.body.requestPointerLock()}catch(e){}}
 function go(a){if(a=='new'){if(MP){if(isHost&&sock)sock.emit('start');return}initA();newGame();setState('play');lock()}else if(a=='resume'){if(INV&&!P.dead){setState('play');lock()}}else if(a=='menu'){if(ROOM){leaveRoom();return}if(document.exitPointerLock)document.exitPointerLock();setState('menu')}
  else if(a=='over'){if(document.exitPointerLock)document.exitPointerLock();$('os').textContent='Você derrubou '+kills+' infectados.';setState('over')}else if(a=='win'){if(document.exitPointerLock)document.exitPointerLock();setState('win')}
  else if(a=='help'){if(state=='play'||state=='pause'){if(document.exitPointerLock)document.exitPointerLock();showHelp();setState('help')}}else if(a=='pause'){if(state=='play'){if(document.exitPointerLock)document.exitPointerLock();setState('pause')}}else if(a=='inv'){if(state=='play'){if(document.exitPointerLock)document.exitPointerLock();showInv();setState('inv')}}}
+addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('#lz,#jz,.b'))e.preventDefault()},{passive:false});addEventListener('dblclick',e=>e.preventDefault());
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state=='play'&&!TOUCH)go('pause')});
 addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Tab'){e.preventDefault();if(state=='inv')go('resume');else go('inv')}if(state!='play')return;

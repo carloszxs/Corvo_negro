@@ -11,22 +11,32 @@ function attach(io) {
   io.on('connection', s => {
     let room = null;
     const ok = () => room && room.players.has(s.id);
-    const leave = () => {
+    const leave = dropped => {
       if (!room) return;
       const r = room; room = null; s.leave(r.code); r.players.delete(s.id);
-      if (!r.players.size) { rooms.delete(r.code); return; }
+      if (!r.players.size) {
+        if (dropped !== true) rooms.delete(r.code);
+        else r.expire = setTimeout(() => rooms.delete(r.code), 180000); // tempo para reconectar
+        return;
+      }
       if (r.host === s.id) { r.host = r.players.keys().next().value; io.to(r.host).emit('promoted'); } // transfere a liderança
       io.to(r.code).emit('room', info(r));
     };
-    const enter = (r, name) => { room = r; r.players.set(s.id, { id: s.id, name: clean(name) }); s.join(r.code); io.to(r.code).emit('room', info(r)); };
+    const enter = (r, name, token) => {
+      clearTimeout(r.expire); room = r;
+      if (!r.players.size || (!r.started && token && token === r.owner)) r.host = s.id;
+      r.players.set(s.id, { id: s.id, name: clean(name), token }); s.join(r.code); io.to(r.code).emit('room', info(r));
+    };
 
     s.on('check', (c, cb) => { const r = rooms.get(String(c || '').toUpperCase()); if (typeof cb === 'function') cb({ ok: !!r && r.players.size < MAX, full: !!r && r.players.size >= MAX }); });
-    s.on('create', (d, cb) => { leave(); const r = { code: gen(), host: s.id, started: false, players: new Map() }; rooms.set(r.code, r); enter(r, d && d.name); if (cb) cb({ ok: true, id: s.id, room: info(r) }); });
+    s.on('create', (d, cb) => { leave(); const r = { code: gen(), host: s.id, owner: d && d.token, started: false, players: new Map() }; rooms.set(r.code, r); enter(r, d && d.name, d && d.token); if (typeof cb === 'function') cb({ ok: true, id: s.id, room: info(r) }); });
     s.on('join', (d, cb) => {
       const r = rooms.get(String(d && d.code || '').toUpperCase());
-      if (!r) return cb && cb({ ok: false, err: 'CÓDIGO INVÁLIDO' });
-      if (r.players.size >= MAX) return cb && cb({ ok: false, err: 'SALA CHEIA' });
-      leave(); enter(r, d.name); if (cb) cb({ ok: true, id: s.id, room: info(r) });
+      if (!r) return typeof cb === 'function' && cb({ ok: false, err: 'CÓDIGO INVÁLIDO' });
+      // remove a conexão antiga do mesmo aparelho, se o servidor ainda não percebeu a queda
+      for (const [id, p] of r.players) if (d.token && p.token === d.token && id !== s.id) { r.players.delete(id); io.sockets.sockets.get(id)?.disconnect(true); if (r.host === id) r.host = r.players.keys().next().value; }
+      if (r.players.size >= MAX) return typeof cb === 'function' && cb({ ok: false, err: 'SALA CHEIA' });
+      leave(); enter(r, d.name, d.token); if (typeof cb === 'function') cb({ ok: true, id: s.id, room: info(r) });
     });
     s.on('start', () => { if (room && room.host === s.id) { room.started = true; io.to(room.code).emit('start', info(room)); } });
     s.on('kick', id => {
@@ -41,8 +51,8 @@ function attach(io) {
     s.on('h', m => ok() && io.to(room.host).emit('h', { ...m, from: s.id }));
     s.on('a', m => ok() && s.to(room.code).emit('a', { ...m, from: s.id }));
     s.on('t', m => ok() && room.players.has(m.to) && io.to(m.to).emit('t', { ...m, from: s.id }));
-    s.on('leave', leave);
-    s.on('disconnect', leave);
+    s.on('leave', () => leave());
+    s.on('disconnect', () => leave(true));
   });
 }
 
