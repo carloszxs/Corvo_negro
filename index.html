@@ -166,9 +166,45 @@ const los=(e,t)=>{const d=Math.hypot(t.x-e.x,t.z-e.z)||1,o={x:e.x,y:1.4,z:e.z},v
 const dirv=(y,p)=>({x:-Math.sin(y)*Math.cos(p),y:Math.sin(p),z:-Math.cos(y)*Math.cos(p)});
 // ===== personagens =====
 const FC={};function faceM(sk,hero){const k=sk+''+hero;return FC[k]||(FC[k]=new THREE.MeshLambertMaterial({map:ctex(32,(x,n)=>{x.fillStyle='#'+sk.toString(16).padStart(6,'0');x.fillRect(0,0,n,n);x.fillStyle=hero?'#111':'#000';x.fillRect(6,12,7,6);x.fillRect(19,12,7,6);if(!hero){x.fillStyle='#c22';x.fillRect(8,14,3,2);x.fillRect(21,14,3,2)}x.fillStyle=hero?'#7a3b2e':'#300';x.fillRect(10,23,12,hero?2:5)})}))}
-function limb(w,h,c,x,y,p){const g=new THREE.Group();g.position.set(x,y,0);bx(w,h,w,c,0,-h/2,0,g);p.add(g);return g}
-function human(sh,pa,sk,hr,face){const g=new THREE.Group(),m=new THREE.Group();g.add(m);bx(.6,.7,.35,sh,0,1.25,0,m);const hd=bx(.3,.3,.3,sk,0,1.8,0,m);hd.material=[M(sk),M(sk),M(hr),M(sk),face,M(hr)];
- const o={g,m,ph:0,l:[limb(.22,.85,pa,-.15,.85,m),limb(.22,.85,pa,.15,.85,m)],a:[limb(.18,.7,sh,-.4,1.55,m),limb(.18,.7,sh,.4,1.55,m)]};S.add(g);return o}
+// Personagens orgânicos: volumes arredondados e membros segmentados, sem blocos cúbicos.
+const HUM_GEO=new THREE.SphereGeometry(1,14,12);
+function humPart(parent,color,pos,scale,material){const q=new THREE.Mesh(HUM_GEO,material||M(color));q.position.set(pos[0],pos[1],pos[2]);q.scale.set(scale[0],scale[1],scale[2]);q.castShadow=true;q.receiveShadow=true;parent.add(q);return q}
+function limb(w,h,c,x,y,p){const g=new THREE.Group();g.position.set(x,y,0);
+ const upper=new THREE.Mesh(new THREE.CylinderGeometry(w*.62,w*.48,h*.52,10,1),M(c));upper.position.y=-h*.27;upper.castShadow=true;upper.receiveShadow=true;g.add(upper);
+ humPart(g,c,[0,-h*.53,0],[w*.49,w*.49,w*.49]);
+ const lower=new THREE.Mesh(new THREE.CylinderGeometry(w*.43,w*.34,h*.38,10,1),M(c));lower.position.y=-h*.75;lower.castShadow=true;lower.receiveShadow=true;g.add(lower);
+ humPart(g,c,[0,-h*.94,.015],[w*.43,w*.32,w*.48]);
+ p.add(g);return g}
+function human(sh,pa,sk,hr,face){
+ const g=new THREE.Group(),m=new THREE.Group();g.add(m);
+ // quadril, tronco e tórax com silhueta humana
+ humPart(m,pa,[0,.91,0],[.235,.22,.15]);
+ humPart(m,sh,[0,1.28,0],[.285,.39,.17]);
+ humPart(m,sh,[0,1.48,-.005],[.29,.22,.17]);
+ humPart(m,pa,[0,1.04,.005],[.245,.13,.16]);
+ // pescoço e cabeça
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.16,10),M(sk));neck.position.set(0,1.68,0);neck.castShadow=true;m.add(neck);
+ humPart(m,sk,[0,1.86,0],[.17,.22,.155]);
+ humPart(m,hr,[0,2.015,-.012],[.176,.095,.16]);
+ const facePlate=new THREE.Mesh(new THREE.PlaneGeometry(.225,.25),face);facePlate.position.set(0,1.86,.151);m.add(facePlate);
+ // orelhas e detalhes de roupa
+ humPart(m,sk,[-.17,1.86,0],[.035,.06,.045]);humPart(m,sk,[.17,1.86,0],[.035,.06,.045]);
+ humPart(m,pa,[0,1.06,.155],[.19,.055,.025]);
+ // gola, ombros e mangas
+ humPart(m,pa,[0,1.61,.015],[.13,.085,.15]);
+ const l=[limb(.16,.85,pa,-.17,.84,m),limb(.16,.85,pa,.17,.84,m)];
+ const a=[limb(.145,.72,sh,-.34,1.55,m),limb(.145,.72,sh,.34,1.55,m)];
+ // botas e reforços nos joelhos permanecem alinhados aos grupos animados
+ for(let i=0;i<2;i++){
+   const side=i===0?-.15:.15;
+   humPart(m,0x242321,[side,.075,.065],[.105,.12,.19]);
+   humPart(m,pa,[side,.43,.005],[.105,.13,.105]);
+ }
+ // costura/bolso frontal e alça transversal
+ humPart(m,0x292722,[-.105,1.22,.157],[.07,.105,.025]);
+ const strap=new THREE.Mesh(new THREE.BoxGeometry(.055,.53,.025),M(0x33291f));strap.position.set(.13,1.31,.158);strap.rotation.z=-.32;m.add(strap);
+ const o={g,m,ph:0,l,a};S.add(g);return o
+}
 const P={x:0,z:30,hp:100,vx:0,vz:0,fa:0,cd:0,rl:0,knf:0,kick:0,inv:0,r:.45,dead:0,...human(0x3b2a1e,0x2d3238,0xe0b48a,0x2b1b12,faceM(0xe0b48a,1))};
 function mkGuns(a){const bw=new THREE.Group();bx(.06,.6,.08,0x3a2a1a,0,-.85,0,bw);bx(.6,.04,.04,0x3a2a1a,0,-1.05,0,bw);a.add(bw);return{pist:bx(.07,.28,.1,0x1a1a1a,0,-.75,0,a),shot:bx(.08,.8,.1,0x2a2018,0,-1,0,a),rifle:bx(.07,1.1,.1,0x1c1c1c,0,-1.1,0,a),smg:bx(.09,.4,.14,0x222222,0,-.8,0,a),bow:bw,knife:bx(.03,.4,.08,0xcccccc,0,-.9,0,a)}}
 function showGuns(g,cur,kn){for(const k in g)g[k].visible=k=='knife'?kn:(k==cur&&!kn)}
