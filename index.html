@@ -186,7 +186,7 @@ function human(sh,pa,sk,hr,face){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.16,10),M(sk));neck.position.set(0,1.68,0);neck.castShadow=true;m.add(neck);
  humPart(m,sk,[0,1.86,0],[.17,.22,.155]);
  humPart(m,hr,[0,2.015,-.012],[.176,.095,.16]);
- const facePlate=new THREE.Mesh(new THREE.PlaneGeometry(.225,.25),face);facePlate.position.set(0,1.86,.151);m.add(facePlate);
+ const facePlate=new THREE.Mesh(new THREE.PlaneGeometry(.225,.25),face);facePlate.position.set(0,1.86,.16);m.add(facePlate);
  // orelhas e detalhes de roupa
  humPart(m,sk,[-.17,1.86,0],[.035,.06,.045]);humPart(m,sk,[.17,1.86,0],[.035,.06,.045]);
  humPart(m,pa,[0,1.06,.155],[.19,.055,.025]);
@@ -219,7 +219,7 @@ function mkEnemy0(x,z,big,sh,sk0){
  const stains=[0x351715,0x4a2420,0x29231d];
  for(let i=0;i<(big?4:2);i++){
   const side=(rnd()-.5)*.34,yy=1.12+rnd()*.38;
-  humPart(o.m,stains[rnd()*stains.length|0],[side,yy,.166],[.025+rnd()*.035,.045+rnd()*.06,.012]);
+  humPart(o.m,stains[rnd()*stains.length|0],[side,yy,.18],[.025+rnd()*.035,.045+rnd()*.06,.012]);
  }
  if(rnd()<.65)humPart(o.m,0x211b18,[(rnd()-.5)*.2,1.48,.16],[.06,.025,.012]);
  if(big){o.g.scale.setScalar(1.3);humPart(o.m,0x302821,[-.24,1.48,0],[.12,.2,.16]);humPart(o.m,0x302821,[.24,1.48,0],[.12,.2,.16])}
