@@ -1,29 +1,27 @@
-# Pacote de infectados animados — Corvo Negro
+# Zumbis animados — integração Corvo Negro
 
-O ZIP enviado contém 16 modelos GLB rigados, com texturas PBR incorporadas e cinco clipes por modelo: `Zombie Idle`, `Zombie Shamble`, `Zombie Drag`, `Zombie Reach` e `Zombie Attack`.
+O jogo agora seleciona aleatoriamente uma das 16 variantes e carrega o GLB sob demanda. O carregamento só começa quando o infectado é criado, com cache por variante para evitar baixar repetidamente o mesmo arquivo.
 
-## Estrutura esperada
-Extraia o diretório `rigged/` do ZIP para:
+## Instalação obrigatória dos binários
+Extraia o ZIP de distribuição preservando a estrutura para que estes arquivos existam no repositório:
+`assets/models/zombies/rigged/zombie_*.glb` (16 arquivos).
 
-```
-assets/models/zombies/rigged/
-  zombie_bathrobe.glb
-  zombie_bloater.glb
-  ... (16 arquivos)
-```
+Os binários não são armazenados nesta alteração textual do GitHub. Até que a pasta `rigged/` seja enviada ao repositório, o jogo mantém o personagem procedural como fallback.
 
-O adaptador `zombie-pack-loader.js` carrega cada GLB por demanda, mantém cache, cria AnimationMixer por instância e expõe os movimentos. Carregue-o depois de Three.js r128 e GLTFLoader.
+## Animações ligadas à IA
+- `Zombie Idle`: infectado parado.
+- `Zombie Shamble`: perseguição / caminhada.
+- `Zombie Drag`: variante de locomoção quando desvia ou muda a passada.
+- `Zombie Reach`: aproximação a curta distância.
+- `Zombie Attack`: golpe durante a janela de ataque.
 
-## Integração com a IA
-- `idle`: sem alvo / aguardando.
-- `shamble`: perseguição lenta.
-- `drag`: variante de locomoção.
-- `reach`: aproximação com braços estendidos.
-- `attack`: golpe quando dentro do alcance.
-- O jogo continua responsável por mover a entidade no mundo: as animações são in-place.
+Cada inimigo recebe seu próprio clone de esqueleto e `AnimationMixer`. As animações são in-place; a IA existente continua controlando deslocamento, colisões, dano e multiplayer. O pacote não inclui clipe de morte, então a queda continua sendo aplicada pela lógica do jogo.
 
-## Compatibilidade e desempenho
-Os GLBs têm entre 7.310 e 19.839 triângulos, um mesh/material PBR e skeleton humanoide de 52 ossos. Não instancie os 16 modelos simultaneamente por padrão. Use carregamento sob demanda, limite de inimigos visíveis e descarte mixers/recursos quando os inimigos forem removidos.
+## Compatibilidade
+Three.js r128, GLTFLoader e SkeletonUtils. O jogo carrega SkeletonUtils antes do GLTFLoader. Se o loader, a rede ou os arquivos locais falharem, o infectado procedural continua funcionando.
 
-## Licença
-O arquivo `LICENSE.txt` do pacote declara CC0 1.0 para modelos, texturas, esqueletos, pesos e animações. O arquivo original de licença deve acompanhar os assets redistribuídos.
+## Conteúdo e licença
+16 GLBs com texturas PBR incorporadas, esqueleto humanoide de 52 ossos e cinco clipes por modelo. O pacote declara CC0 1.0; preserve `LICENSE.txt` junto dos arquivos.
+
+## Testes pendentes
+A sintaxe dos scripts HTML foi verificada. Ainda é necessário executar no navegador com WebGL, conferir carregamento dos arquivos locais e testar multiplayer com dois clientes.
