@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "zombie-male",
+      "file": "zombie-male.glb",
+      "kind": "enemy",
+      "format": "glb",
+      "license": "CC0-1.0",
+      "source": "https://models.codelove.in/models/q-animated-characters-zombie-male/",
+      "status": "pending-download",
+      "expectedClips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "notes": "Catálogo anuncia 10 clipes, incluindo Idle, Walk e Run. Validar nomes reais no GLB."
+    },
+    {
+      "id": "zombie-variety-pack",
+      "file": "polyyai-zombies-pack/",
+      "kind": "enemy-pack",
+      "format": "glb",
+      "license": "CC0-1.0",
+      "source": "https://polyyai.itch.io/3d-zombies-pack",
+      "status": "pending-download",
+      "expectedCount": 16,
+      "expectedClips": [
+        "Idle",
+        "Shamble",
+        "Drag",
+        "Reach",
+        "Attack"
+      ],
+      "notes": "Pacote anuncia 16 personagens, rig de 52 ossos e cinco animações por personagem."
+    }
+  ],
+  "playerModel": {
+    "status": "not-selected",
+    "requirements": [
+      "humanoid-rig",
+      "idle",
+      "walk",
+      "run",
+      "aim",
+      "shoot",
+      "reload",
+      "hit",
+      "death"
+    ]
+  }
+}
