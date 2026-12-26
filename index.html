@@ -121,10 +121,9 @@ const MC={},M=c=>MC[c]||(MC[c]=new THREE.MeshLambertMaterial({color:c}));
 function bx(w,h,d,c,x,y,z,p=S,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 const B=[],C=[],E=[],PK=[],PR=[],LM=[],PJ=[],AN=[],MIL=[],POOL=[],WT2=[],DR=[];
 const CHARACTER_ASSETS={
- zombie:'https://mint.gg/free-3d-models/download/realistic-zombie-man.glb',
- survivor:'https://mint.gg/free-3d-models/download/realistic-male-character.glb'
+ zombie:'https://mint.gg/free-3d-models/download/realistic-zombie-man.glb'
 };
-let characterLoader=null,zombieAsset=null,survivorAsset=null,assetLoadStarted=false;
+let characterLoader=null,zombieAsset=null,assetLoadStarted=false;
 function normalizeCharacter(root,height){
  const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
  const factor=height/(size.y||1);root.scale.setScalar(factor);
@@ -158,10 +157,9 @@ function loadCharacterAssets(){
  if(assetLoadStarted||!window.THREE||!THREE.GLTFLoader)return;
  assetLoadStarted=true;characterLoader=new THREE.GLTFLoader();
  const load=(url,kind)=>characterLoader.load(url,gltf=>{
-  if(kind==='zombie'){zombieAsset=gltf;E.forEach(e=>attachCharacterAsset(e,'zombie'))}
-  else{survivorAsset=gltf;attachCharacterAsset(P,'survivor')}
+  zombieAsset=gltf;E.forEach(e=>attachCharacterAsset(e,'zombie'));
  },undefined,err=>console.warn('Modelo '+kind+' indisponível; mantendo personagem procedural.',err));
- load(CHARACTER_ASSETS.zombie,'zombie');load(CHARACTER_ASSETS.survivor,'survivor');
+ load(CHARACTER_ASSETS.zombie,'zombie');
 }
 
 const solid=(x,z,w,d,h,c,mat)=>{bx(w,h,d,c,x,h/2,z,S,mat);B.push({x,z,hx:w/2,hz:d/2,h})};
