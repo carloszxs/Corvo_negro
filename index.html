@@ -162,6 +162,7 @@ function loadCharacterAssets(){
  assetLoadStarted=true;characterLoader=new THREE.GLTFLoader();
  // Assets are loaded on demand per zombie type; no 76 MB preload at startup.
 }
+loadCharacterAssets();
 
 const solid=(x,z,w,d,h,c,mat)=>{bx(w,h,d,c,x,h/2,z,S,mat);B.push({x,z,hx:w/2,hz:d/2,h})};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:gT,color:0xaaaaaa}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
