@@ -1,0 +1,34 @@
+{
+  "name": "Polyy.AI 3D Zombies Pack",
+  "license": "CC0-1.0",
+  "status": "source-archive-received-assets-not-yet-committed",
+  "format": "glb",
+  "modelCount": 16,
+  "animations": [
+    "Zombie Idle",
+    "Zombie Shamble",
+    "Zombie Drag",
+    "Zombie Reach",
+    "Zombie Attack"
+  ],
+  "rigBones": 52,
+  "files": [
+    "zombie_bathrobe",
+    "zombie_bloater",
+    "zombie_grocer",
+    "zombie_red_dress",
+    "zombie_chef",
+    "zombie_rotten_suit",
+    "zombie_cop",
+    "zombie_overalls",
+    "zombie_yellow_hoodie",
+    "zombie_butcher",
+    "zombie_runner",
+    "zombie_green_sweater",
+    "zombie_office_clerk",
+    "zombie_brute",
+    "zombie_red_hoodie",
+    "zombie_ragged"
+  ],
+  "notes": "GLB binaries are in the user's uploaded ZIP and are not yet present in this repository. Extract rigged/*.glb into assets/models/zombies/rigged/ before enabling this adapter."
+}
