@@ -1,52 +1,19 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [
     {
-      "id": "zombie-male",
-      "file": "zombie-male.glb",
+      "id": "realistic-zombie-man",
+      "file": "remote: https://mint.gg/free-3d-models/download/realistic-zombie-man.glb",
       "kind": "enemy",
       "format": "glb",
       "license": "CC0-1.0",
-      "source": "https://models.codelove.in/models/q-animated-characters-zombie-male/",
-      "status": "pending-download",
-      "expectedClips": [
-        "Idle",
-        "Walk",
-        "Run"
-      ],
-      "notes": "Catálogo anuncia 10 clipes, incluindo Idle, Walk e Run. Validar nomes reais no GLB."
-    },
-    {
-      "id": "zombie-variety-pack",
-      "file": "polyyai-zombies-pack/",
-      "kind": "enemy-pack",
-      "format": "glb",
-      "license": "CC0-1.0",
-      "source": "https://polyyai.itch.io/3d-zombies-pack",
-      "status": "pending-download",
-      "expectedCount": 16,
-      "expectedClips": [
-        "Idle",
-        "Shamble",
-        "Drag",
-        "Reach",
-        "Attack"
-      ],
-      "notes": "Pacote anuncia 16 personagens, rig de 52 ossos e cinco animações por personagem."
+      "source": "https://mint.gg/free-3d-models/realistic-zombie-man",
+      "status": "runtime-remote-static",
+      "triangles": 19762,
+      "sizeBytes": 1518340,
+      "rigged": false,
+      "animations": [],
+      "notes": "O GLB estático é carregado pelo GLTFLoader no navegador. O carregador mantém fallback procedural. A página da fonte oferece separadamente um pacote animado gratuito; ainda não integrado."
     }
-  ],
-  "playerModel": {
-    "status": "not-selected",
-    "requirements": [
-      "humanoid-rig",
-      "idle",
-      "walk",
-      "run",
-      "aim",
-      "shoot",
-      "reload",
-      "hit",
-      "death"
-    ]
-  }
+  ]
 }
