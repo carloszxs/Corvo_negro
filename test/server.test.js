@@ -30,7 +30,7 @@ class FakeSocket extends EventEmitter {
   }
   emit(event, ...args) {
     this.outbox.push({ event, args });
-    return super.emit(event, ...args);
+    return true;
   }
   to(room) {
     return { volatile: { emit: (event, payload) => this.io.broadcast(room, event, payload, this.id) } };
@@ -87,7 +87,7 @@ function create(socket, name = 'Jogador', token = 'token-host') {
   socket.client('create', { name, token }, r => { result = r; });
   return result;
 }
-function join(socket, code, name = 'Convidado', token = 'token-guest') {
+function join(socket, code, name = 'Convidado', token = 'token-' + socket.id) {
   let result;
   socket.client('join', { code, name, token }, r => { result = r; });
   return result;
