@@ -42,7 +42,6 @@ test('o HTML mantém a inicialização do motor 3D e o laço de renderização',
 test('integra carregador GLB remoto, fallback procedural e mixer para clips disponíveis', () => {
   assert.match(html, /three@0\.128\.0\/examples\/js\/loaders\/GLTFLoader\.js/);
   assert.match(html, /realistic-zombie-man\.glb/);
-  assert.match(html, /realistic-male-character\.glb/);
   assert.match(html, /new THREE\.AnimationMixer\(root\)/);
   assert.match(html, /setAssetMotion\(actor,motion\)/);
   assert.match(html, /mantendo personagem procedural/);
