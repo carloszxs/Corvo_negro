@@ -335,7 +335,7 @@ function netTick(dt){if(!MP||!sock)return;sendT-=dt;
  if(isHost){snapT-=dt;if(snapT<=0){snapT=.1;sock.emit('snap',{t:+tod.toFixed(4),mi,sup,bl:bellT,
   E:E.map(e=>[e.id,e.ty,+e.x.toFixed(2),+e.z.toFixed(2),e.hp|0,e.dead?1:0,e.stun>0?1:0,e.burn>0?1:0,e.wnd>0?1:0,+Math.atan2(e.fx||0,e.fz||1).toFixed(2),e.tt>0?1:0]),
   K:PK.map(p=>[p.id,p.k,+p.m.position.x.toFixed(2),+p.m.position.z.toFixed(2)]),D:DR.map(d=>d.open),J:PJ.map(p=>[+p.m.position.x.toFixed(2),+p.m.position.z.toFixed(2)])})}}}
-function applySnap(s){if(isHost)return;tod=s.t;if(s.mi!=mi){mi=s.mi;if(mi>0&&mi<MT.length)ast('Missão: '+MT[mi])}sup=s.sup;bellT=s.bl;
+function applySnap(s){if(isHost||!MP||!s||![s.E,s.K,s.D].every(Array.isArray))return;tod=s.t;if(s.mi!=mi){mi=s.mi;if(mi>0&&mi<MT.length)ast('Missão: '+MT[mi])}sup=s.sup;bellT=s.bl;
  const seen=new Set();for(const a of s.E){seen.add(a[0]);let e=E.find(q=>q.id==a[0]);if(!e){mkEnemy(a[2],a[3],a[1]);e=E[E.length-1];e.id=a[0]}
   e.nx=a[2];e.nz=a[3];e.hp=a[4];if(a[5]&&!e.dead){e.dead=1;e.dt=0;kills++}e.stun=a[6]?.5:0;e.burn=a[7]?1:0;e.wnd=a[8]?.3:0;e.nf=a[9];e.tt=a[10]?5:0}
  for(let i=E.length-1;i>=0;i--)if(!seen.has(E[i].id)){S.remove(E[i].g);E.splice(i,1)}
@@ -344,21 +344,21 @@ function applySnap(s){if(isHost)return;tod=s.t;if(s.mi!=mi){mi=s.mi;if(mi>0&&mi<
  s.D.forEach((o,i)=>{if(DR[i])setDoor(DR[i],o)});
  const J=s.J||[];while(PJ.length>J.length)S.remove(PJ.pop().m);J.forEach(([x,z],i)=>{if(!PJ[i])PJ.push({m:bx(.3,.3,.3,0x9be040,x,1.5,z)});PJ[i].m.position.set(x,1.5,z)})}
 function onHost(m){const o=RP[m.from];
- if(m.t=='hit'){const e=E.find(q=>q.id==m.id);if(e)hurtE(e,Math.min(+m.d||0,200),!!m.h,e.x,1.3,e.z)}
+ if(m.t=='hit'){const e=E.find(q=>q.id==m.id);if(e)hurtE(e,Math.max(0,Math.min(+m.d||0,200)),!!m.h,e.x,1.3,e.z)}
  else if(m.t=='fx'){const e=E.find(q=>q.id==m.id);if(e){if(m.b)e.burn=5;if(m.k){const q=Math.hypot(e.x-m.px,e.z-m.pz)||1;e.stun=Math.max(e.stun,.9);e.x+=(e.x-m.px)/q*.5;e.z+=(e.z-m.pz)/q*.5}}}
- else if(m.t=='noise')noise(m.x,m.z,Math.min(+m.r||0,70));
+ else if(m.t=='noise'&&Number.isFinite(m.x)&&Number.isFinite(m.z))noise(m.x,m.z,Math.min(+m.r||0,70));
  else if(m.t=='act'&&o)actAt(o.tx,o.tz);
  else if(m.t=='pick'&&o){const i=PK.findIndex(p=>p.id==m.i);if(i>=0&&Math.hypot(PK[i].m.position.x-o.tx,PK[i].m.position.z-o.tz)<2.5){const k=PK[i].k;S.remove(PK[i].m);PK.splice(i,1);if(k==3)sup++;netT(m.from,{t:'got',k})}}}
 function enemyPromote(){PJ.forEach(p=>S.remove(p.m));PJ.length=0;eid=Math.max(eid,...E.map(e=>e.id||0));pid=Math.max(pid,...PK.map(p=>p.id||0));spT=5;snapT=0}
 function hook(){
- sock.on('room',r=>{ROOM=r;isHost=r.host==myId;syncRP();renderRoom()});
+ sock.on('room',r=>{if(!ROOM)return;const was=isHost;ROOM=r;isHost=r.host==myId;if(MP&&isHost&&!was)enemyPromote();syncRP();renderRoom()});
  sock.on('start',r=>{ROOM=r;MP=true;isHost=r.host==myId;syncRP();mpBegin()});
  sock.on('kicked',()=>{leaveRoom();mpMsg('O anfitrião removeu você da sala.')});
  sock.on('promoted',()=>{isHost=true;enemyPromote();say('Você agora é o anfitrião')});
- sock.on('st',m=>{const o=RP[m.id];if(!o)return;Object.assign(o,{tx:m.x,tz:m.z,tfa:m.fa,vx:m.vx,vz:m.vz,aim:m.aim,rl:m.rl,knf:m.knf,cur:m.cur,dead:m.dead,hp:m.hp,cp:m.cp});if(!o.inited){o.x=m.x;o.z=m.z;o.fa=m.fa;o.inited=1}});
+ sock.on('st',m=>{const o=m&&RP[m.id];if(!o||![m.x,m.z,m.fa,m.vx,m.vz].every(Number.isFinite)||!(m.cur in W))return;Object.assign(o,{tx:m.x,tz:m.z,tfa:m.fa,vx:m.vx,vz:m.vz,aim:m.aim,rl:m.rl,knf:m.knf,cur:m.cur,dead:m.dead,hp:m.hp,cp:m.cp});if(!o.inited){o.x=m.x;o.z=m.z;o.fa=m.fa;o.inited=1}});
  sock.on('snap',applySnap);
- sock.on('a',m=>{if(m.t=='shot'&&RP[m.from]){SND[W[m.w].snd]();mfl.position.set(m.sx,1.5,m.sz);mfl.intensity=3;flashT=.05}else if(m.t=='win')go('win')});
- sock.on('t',m=>{if(m.t=='hurt')hurtP(m.n);else if(m.t=='got')applyPick(m.k)});
+ sock.on('a',m=>{if(m.t=='shot'&&RP[m.from]&&Object.hasOwn(W,m.w)){SND[W[m.w].snd]();mfl.position.set(m.sx,1.5,m.sz);mfl.intensity=3;flashT=.05}else if(m.t=='win')go('win')});
+ sock.on('t',m=>{if(m.t=='hurt'&&m.n>0)hurtP(Math.min(+m.n,100));else if(m.t=='got'&&INV&&PT[m.k])applyPick(m.k)});
  sock.on('h',onHost)}
 function mpMsg(t){$('mm').textContent=t;$('jm').textContent=t}
 function loadIO(url,cb){if(window.io&&!url)return cb();const s=document.createElement('script');s.src=url+'/socket.io/socket.io.js';s.onload=()=>cb();s.onerror=()=>cb('err');document.head.appendChild(s)}
@@ -408,7 +408,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state=='play'&&!TOUCH)go('pause')});
 addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Tab'){e.preventDefault();if(state=='inv')go('resume');else go('inv')}if(state!='play')return;
  if(e.code=='KeyE')interact();if(e.code=='KeyJ')go('help');if(e.code=='KeyR')reload();if(e.code=='Digit1')swap('pist');if(e.code=='Digit2')swap('shot');if(e.code=='Digit3')swap('rifle');if(e.code=='Digit4')swap('smg');if(e.code=='Digit5')swap('bow');if(e.code=='KeyH')herb();if(e.code=='KeyF')knife();if(e.code=='KeyP')go('pause')});
-addEventListener('keyup',e=>K[e.code]=0);addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;fire=AIM=false});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(document.pointerLockElement&&state=='play'){cy-=e.movementX*.0026;cp=cl(cp-e.movementY*.0026,-.7,.6)}});
 addEventListener('mousedown',e=>{if(state!='play')return;if(e.button==2)AIM=true;else fire=true});addEventListener('mouseup',e=>{if(e.button==2)AIM=false;else fire=false});
 const jz=$('jz'),jb=$('jb'),jk=$('jk'),lz=$('lz');let jid=null,jo={x:0,y:0},lid=null,lx=0,ly=0,fx=0,fy=0;
