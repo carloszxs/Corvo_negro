@@ -24,6 +24,7 @@ test('personagens usam geometria arredondada e preservam grupos animáveis', () 
   assert.match(html, /const l=\[limb\(/);
   assert.match(html, /const a=\[limb\(/);
   assert.match(html, /const o=\{g,m,ph:0,l,a\}/);
+  assert.match(html, /facePlate\.position\.set\(0,1\.86,\.16\)/);
 });
 
 test('infectados recebem detalhes visuais e animação corporal', () => {
