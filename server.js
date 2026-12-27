@@ -59,7 +59,7 @@ function attach(io) {
     s.on('st', m => ok() && obj(m) && [m.x, m.z, m.fa].every(Number.isFinite) && s.to(room.code).volatile.emit('st', { ...m, id: s.id }));
     s.on('snap', m => host() && obj(m) && [m.E, m.K, m.D].every(Array.isArray) && s.to(room.code).volatile.emit('snap', m));
     s.on('h', m => ok() && !host() && obj(m) && typeof m.t === 'string' && io.to(room.host).emit('h', { ...m, from: s.id }));
-    s.on('a', m => ok() && obj(m) && (m.t === 'shot' || (m.t === 'revive' && room.players.has(m.to)) || (m.t === 'win' && host())) && s.to(room.code).emit('a', { ...m, from: s.id }));
+    s.on('a', m => ok() && obj(m) && (m.t === 'shot' || (m.t === 'revive' && room.players.has(m.to)) || (m.t === 'win' && host()) || (m.t === 'boom' && Number.isFinite(m.x) && Number.isFinite(m.z))) && s.to(room.code).emit('a', { ...m, from: s.id }));
     s.on('t', m => host() && obj(m) && room.players.has(m.to) && io.to(m.to).emit('t', { ...m, from: s.id }));
     s.on('leave', () => leave());
     s.on('disconnect', () => leave(true));
