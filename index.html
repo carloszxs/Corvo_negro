@@ -89,6 +89,10 @@ body.play #cmp{display:block}
 body.mpok .mg .mpb{display:block}
 #menu details{max-width:640px}#menu summary{cursor:pointer;padding:10px;color:var(--amber)}
 @media (max-height:520px){#menu h1{font-size:40px}#menu p{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+ body.play #cmp{display:block;left:calc(50% - 130px);top:calc(62px + env(safe-area-inset-top,0px));pointer-events:none}
+ #cr{zoom:.66;pointer-events:auto}#cl{font-size:9px;max-width:112px;line-height:1.25;margin-top:2px}#cl span{display:none}
+ body.t #as{width:calc(50vw - 150px);min-width:120px}body.t #as canvas,body.t #as img{display:none}}
 </style></head><body>
 <canvas id="c"></canvas><div id="vg"></div><div id="sco"></div><div id="dm"></div>
 <div id="hud"><div id="hb"><i></i></div><div id="ob"></div><div id="cx"></div><div id="wp"></div><div id="pc"></div><div id="msg"></div><div id="ip"></div><div id="nv"><i></i><b></b></div><div id="as"><canvas id="ap" width="44" height="44"></canvas><div><b>Lia, no rádio</b><span id="at"></span></div></div></div>
